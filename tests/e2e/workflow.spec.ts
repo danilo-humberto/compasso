@@ -152,9 +152,14 @@ test("login, importar, configurar jornada e conferir saldo (API simulada)", asyn
     page.getByRole("button", { name: "Confirmar importação" }),
   ).toHaveCount(0);
   await expect(page.getByText("Confira antes de importar")).toHaveCount(0);
-  await expect(
-    page.getByRole("status").filter({ hasText: "Importação concluída" }),
-  ).toContainText("Base importada com sucesso.");
+  const importNotification = page
+    .getByRole("status")
+    .filter({ hasText: "Importação concluída" });
+  await expect(importNotification).toContainText("Base importada com sucesso.");
+  await importNotification
+    .getByRole("button", { name: "Fechar notificação: Importação concluída" })
+    .click();
+  await expect(importNotification).toHaveCount(0);
   await page.getByRole("button", { name: "Jornadas", exact: true }).click();
   await page.getByLabel("Nome da jornada").fill("Comercial");
   await page
@@ -265,17 +270,40 @@ test("login, importar, configurar jornada e conferir saldo (API simulada)", asyn
   ).toBeVisible();
   await expect(page.getByText("Nenhuma importação registrada.")).toBeVisible();
   expect(snapshot.records).toHaveLength(0);
-  await page.getByLabel("Planilha de ponto").setInputFiles({
-    name: "nova-base.xlsx",
-    mimeType:
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    buffer: XLSX.write(workbook, {
-      type: "buffer",
-      bookType: "xlsx",
-    }) as Buffer,
+  const fileInput = page.getByLabel("Planilha de ponto");
+  await expect(fileInput).toBeEnabled();
+  await expect(fileInput).toHaveAccessibleDescription(
+    "Excel (.xlsx, uma aba) ou CSV (.csv) · até 20 MB",
+  );
+  await expect(fileInput).toHaveAttribute("accept", ".xlsx,.csv");
+  await reset.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(fileInput).toBeFocused();
+  await fileInput.setInputFiles({
+    name: "invalida.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("Matrícula;Nome;Localização\n001;Pessoa;Contrato teste"),
   });
+  await expect(
+    page.getByText(/Coluna ausente ou duplicada: data da batida/).first(),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Fechar notificação: Não foi possível concluir" })
+    .click();
+  expect(snapshot.records).toHaveLength(0);
+  await expect(fileInput).toBeEnabled();
+  const revisionBeforeCsv = snapshot.revision;
+  await fileInput.setInputFiles({
+    name: "nova-base.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      XLSX.utils.sheet_to_csv(workbook.Sheets.Batidas, { FS: ";" }),
+    ),
+  });
+  await expect.poll(() => snapshot.revision).toBe(revisionBeforeCsv + 1);
   await expect(
     page.getByRole("status").filter({ hasText: "Importação concluída" }),
   ).toBeVisible();
   expect(snapshot.records).toHaveLength(1);
+  expect(snapshot.records[0].employeeId).toBe("001");
 });
