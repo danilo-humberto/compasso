@@ -8,7 +8,7 @@ O sistema analisa os registros enviados na planilha. Não cria dias ausentes, n�
 
 ## Funcionalidades
 
-- **Importação de Excel:** leitura de `.xlsx`, validação e atualização incremental da base, com feedback de sucesso ou erro.
+- **Importação de Excel e CSV:** leitura de `.xlsx` e `.csv`, validação e atualização incremental da base, com feedback de sucesso ou erro.
 - **Visão geral:** horas registradas, horas previstas comparáveis, saldo informativo e registros que precisam de conferência.
 - **Filtros:** consulta por mês, contrato/localização e colaborador.
 - **Pontualidade por contrato:** gráficos de pizza com percentuais de entradas e retornos no horário ou em atraso, até quatro contratos por página.
@@ -111,7 +111,7 @@ Validação manual em ambiente de teste: entre como responsável, convide uma co
 
 ### Formato da planilha
 
-O arquivo deve ser `.xlsx`, conter uma única aba, ter até **20 MB** e respeitar o limite de **50 mil registros** por importação.
+O arquivo deve ser `.xlsx` (uma única aba) ou `.csv` (separado por vírgula ou ponto e vírgula, em UTF-8 ou Windows-1252). Cada importação aceita até **20 MB** e **50 mil registros**.
 
 São necessários os campos de matrícula, nome, localização, data da batida e os quatro campos de data/hora das batidas. Quando a coluna data lógica estiver ausente, será usada a data da batida de cada linha. Se a coluna data lógica existir, seus valores serão preservados e deverão conter datas válidas. A descrição da escala é opcional. CPF é ignorado e não é enviado ao banco.
 
@@ -123,7 +123,7 @@ São necessários os campos de matrícula, nome, localização, data da batida e
 - Os sufixos `D` e `*` são tratados durante a leitura, preservando data e horário. O arquivo original não é modificado.
 - Fórmulas do Excel não são executadas; a leitura utiliza os resultados disponíveis no arquivo.
 
-A importação ocorre em uma transação: o servidor valida todo o arquivo e confere a gravação dos registros enviados, sem excluir os anteriores. Um erro desfaz toda a operação. Reenviar o mesmo arquivo não duplica registros; reenviar uma linha corrigida atualiza seu conteúdo. O aplicativo não armazena o arquivo Excel nem versões anteriores das linhas atualizadas; conserve os arquivos de origem e os backups necessários.
+A importação ocorre em uma transação: o servidor valida todo o arquivo e confere a gravação dos registros enviados, sem excluir os anteriores. Um erro desfaz toda a operação. Reenviar o mesmo arquivo não duplica registros; reenviar uma linha corrigida atualiza seu conteúdo. O aplicativo não armazena o arquivo enviado nem versões anteriores das linhas atualizadas; conserve os arquivos de origem e os backups necessários.
 
 ### Limpar toda a base
 

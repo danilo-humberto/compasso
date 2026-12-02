@@ -99,11 +99,14 @@ export function Imports({
         <label className="upload">
           <span>↥</span>
           <strong>Selecione sua planilha de ponto</strong>
-          <small>Excel (.xlsx) · até 20 MB · uma aba</small>
+          <small id="point-file-formats">
+            Excel (.xlsx, uma aba) ou CSV (.csv) · até 20 MB
+          </small>
           <input
             aria-label="Planilha de ponto"
+            aria-describedby="point-file-formats"
             type="file"
-            accept=".xlsx"
+            accept=".xlsx,.csv"
             disabled={busy || resetting}
             onChange={(e) => {
               const file = e.target.files?.[0];
